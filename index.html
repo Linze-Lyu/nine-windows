@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Nine Windows</title>
+<meta name="claude:search" content="Nine Windows is a 70-second arcade reaction game set on a sunlit white tower with nine shuttered windows. The player remembers which windows rivals appear in, then taps them quickly while leaving teammates alone. It has a local leaderboard, a second-screen scoreboard and booth settings. Similar to whack-a-mole, a memory game and an aim trainer.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-view="home">
+
+<div class="sky" aria-hidden="true"><i class="cloud a"></i><i class="cloud b"></i><i class="cloud c"></i><i class="ground"></i></div>
+
+<main>
+  <section class="side" aria-live="off">
+    <div class="intro only-home">
+      <h1>Nine <br>Windows</h1>
+      <p class="lead" data-t="lead">Remember where the rivals show up. Then catch them.</p>
+      <ul class="key">
+        <li><span class="pic" data-pic="rival"></span><span data-t="keyRival">Tap rivals. Faster scores more.</span></li>
+        <li><span class="pic" data-pic="mate"></span><span data-t="keyMate">Leave your teammates alone.</span></li>
+      </ul>
+      <button class="go" id="play" data-t="play">Play</button>
+      <p class="last" id="last" hidden></p>
+      <p class="hint" data-t="hint">Four rounds, about 70 seconds. Touch, mouse or number pad.</p>
+    </div>
+
+    <div class="hud only-play">
+      <div class="score"><span data-t="score">Score</span><output id="score">0</output></div>
+      <div class="streak"><span data-t="streak">Streak</span><output id="streak">0</output><b id="mult">×1</b></div>
+      <ol class="dots" id="dots" aria-hidden="true"><li></li><li></li><li></li><li></li></ol>
+    </div>
+
+    <form class="result only-result" id="resultForm" autocomplete="off">
+      <h2 id="role"></h2>
+      <p id="roleNote"></p>
+      <p class="final"><output id="final">0</output><span id="rank"></span></p>
+      <p class="beat" id="beat" hidden></p>
+      <dl id="meters"></dl>
+      <div class="save" id="saveRow">
+        <label for="name" data-t="initials">Your initials</label>
+        <input id="name" maxlength="3" inputmode="text" autocapitalize="characters" spellcheck="false" placeholder="AAA">
+        <button class="go small" id="save" data-t="save">Save score</button>
+      </div>
+      <div class="again">
+        <button type="button" class="plain" id="again" data-t="again">Play again</button>
+        <button type="button" class="plain" id="next" data-t="next">Next player</button>
+        <span id="reset"></span>
+      </div>
+    </form>
+  </section>
+
+  <section class="tower" id="tower">
+    <div class="roof" aria-hidden="true"></div>
+    <p class="sign" id="sign" role="status"></p>
+    <div class="bar" aria-hidden="true"><i id="time"></i></div>
+    <div class="grid" id="grid"></div>
+    <div class="door" aria-hidden="true"></div>
+  </section>
+
+  <section class="board">
+    <h2 id="boardTitle" data-t="board">Top scores</h2>
+    <ol id="list"></ol>
+    <p class="none" id="none" data-t="none">No scores yet. The first one is yours to set.</p>
+  </section>
+</main>
+
+<nav>
+  <button class="plain" id="lang">中文</button>
+  <button class="plain" id="sound" aria-pressed="true"></button>
+  <button class="plain" id="settings" data-t="settings">Booth settings</button>
+</nav>
+
+<dialog id="panel">
+  <form method="dialog">
+    <h2 data-t="settings">Booth settings</h2>
+    <label for="event" data-t="eventName">Event name on the scoreboard</label>
+    <input id="event" maxlength="28">
+    <p><a class="plain" id="openBoard" href="#board" data-t="openBoard">Show the scoreboard</a></p>
+    <p class="hint" data-t="boardHelp">For a second monitor, open this page in another window of the same browser and choose Show the scoreboard there. Scores update by themselves and stay on this computer.</p>
+    <p><button type="button" class="plain" id="clear"></button></p>
+    <button class="go small" data-t="done">Done</button>
+  </form>
+</dialog>
+
+<script src="core.js"></script>
+<script src="text.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

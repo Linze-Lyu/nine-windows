@@ -1,0 +1,10 @@
+{
+  "name": "nine-windows",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Remember the windows, then catch the rivals. A booth mini game.",
+  "license": "MIT",
+  "scripts": {
+    "test": "node --test test/core.test.js"
+  }
+}
