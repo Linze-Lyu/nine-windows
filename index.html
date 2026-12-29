@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Nine Windows</title>
-<meta name="claude:search" content="Nine Windows is a 70-second arcade reaction game set on a sunlit white tower with nine shuttered windows. The player remembers which windows rivals appear in, then taps them quickly while leaving teammates alone. It has a local leaderboard, a second-screen scoreboard and booth settings. Similar to whack-a-mole, a memory game and an aim trainer.">
+<meta name="claude:search" content="Nine Windows is a 70-second arcade reaction game set on a sunlit white tower with nine shuttered windows. The player remembers which windows rivals appear in, then taps them quickly while leaving teammates alone, and picks two power-up cards between rounds that change how the run is played. It has a local leaderboard, a second-screen scoreboard and booth settings. Similar to whack-a-mole, a memory game and an aim trainer.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="style.css">
 </head>
@@ -22,20 +22,23 @@
       </ul>
       <button class="go" id="play" data-t="play">Play</button>
       <p class="last" id="last" hidden></p>
-      <p class="hint" data-t="hint">Four rounds, about 70 seconds. Touch, mouse or number pad.</p>
+      <p class="hint" data-t="hint">Three rounds, two card picks, about 70 seconds. Touch, mouse or number pad.</p>
     </div>
 
     <div class="hud only-play">
-      <div class="score"><span data-t="score">Score</span><output id="score">0</output></div>
+      <div class="score"><span data-t="score">Score</span><output id="score">0</output><strong class="extra" id="bonus" hidden></strong></div>
       <div class="streak"><span data-t="streak">Streak</span><output id="streak">0</output><b id="mult">×1</b></div>
-      <ol class="dots" id="dots" aria-hidden="true"><li></li><li></li><li></li><li></li></ol>
+      <ol class="dots" id="dots" aria-hidden="true"><li></li><li></li><li></li></ol>
+      <ul class="picked" id="picked"></ul>
     </div>
 
     <form class="result only-result" id="resultForm" autocomplete="off">
       <h2 id="role"></h2>
       <p id="roleNote"></p>
-      <p class="final"><output id="final">0</output><span id="rank"></span></p>
+      <p class="final"><output id="final">0</output><strong class="extra" id="extra" hidden></strong><span id="rank"></span></p>
+      <p class="note" id="extraNote" hidden></p>
       <p class="beat" id="beat" hidden></p>
+      <ul class="picked" id="build"></ul>
       <dl id="meters"></dl>
       <div class="save" id="saveRow">
         <label for="name" data-t="initials">Your initials</label>
@@ -54,7 +57,7 @@
     <div class="roof" aria-hidden="true"></div>
     <p class="sign" id="sign" role="status"></p>
     <div class="bar" aria-hidden="true"><i id="time"></i></div>
-    <div class="grid" id="grid"></div>
+    <div class="grid" id="grid"><div class="cards" id="cards" hidden></div><div class="reveal" id="reveal" role="status" hidden></div><div class="count" id="count" hidden></div></div>
     <div class="door" aria-hidden="true"></div>
   </section>
 
