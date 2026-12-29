@@ -215,6 +215,6 @@ body[data-view=board] #list li{grid-template-columns:1.7em 3em 5em 1fr}body[data
  .card{grid-template-rows:44% auto 1fr}.four .card{grid-template-rows:38% auto 1fr}.card b{font-size:14px;padding-top:9px}.card small{font-size:13px;line-height:1.2;padding:5px 3px}
 }
 @media(max-height:620px) and (min-width:641px){.lead{margin:8px 0}.key{margin-bottom:12px}.hint{display:none}.last{margin-top:12px}.idcard small,#roleNote,.idcard .note{display:none}.idcard h2{font-size:26px}.final output{font-size:30px}dl{gap:3px;font-size:14px}.result .beat{margin:0 0 8px}.save{margin-top:10px}.sign{height:46px}.card{grid-template-rows:34% auto 1fr}.card b{font-size:12px;padding-top:6px}.card small{font-size:12px;line-height:1.1;padding:3px 2px}}
-@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important}.pop{animation-duration:.6s!important}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important}.pop{animation-duration:.6s!important}.card.next{animation:none;box-shadow:0 0 0 calc(9*var(--u)) var(--sun),0 calc(12*var(--u)) 0 0 var(--deep)}}
 @media(max-height:480px) and (min-width:641px){.idcard{margin:0 2%;grid-template-rows:26% 1fr}.idcard h2,:lang(zh) .idcard h2{font-size:20px}.final output{font-size:22px}.final .extra{font-size:16px}dl{gap:0;font-size:12px}dl i{height:8px}.idcard .low{padding:2px 5%}}
 @media(max-width:1200px),(max-aspect-ratio:1/1){.idcard:has(#extra:not([hidden])) small{display:none}}

@@ -133,7 +133,7 @@
   function openReveal() {
     G.prize = (G.trial && G.trial.prize) || C.prizeOf(G.seed, G.round);
     Object.assign(G, { phase: 'reveal', t: 0, live: [], face: '' });
-    closeAll(); sign(T.goldOpen); $('reveal').hidden = false; $('time').style.transform = 'scaleX(0)';
+    closeAll(); sign(T.goldOpen); $('reveal').hidden = false; $('time').style.transform = 'scaleX(0)'; spin();
   }
   function spin() {
     const pool = C.GATE.prizes[G.round], done = G.t >= REVEAL.spin || pool.length === 1;
@@ -154,7 +154,7 @@
      full as the one lands. Then ten seconds of rivals. Fixed points, kept apart from the score. */
   function openBonus() {
     Object.assign(G, { phase: 'count', t: 0, live: [], next: 0, face: 0, step: -1, bonus: C.bonusRound(G.seed) });
-    closeAll(); sign('0%'); body.classList.add('loading'); $('count').className = 'count'; $('count').replaceChildren(); $('count').hidden = false; $('bonus').hidden = false; hud();
+    closeAll(); sign('0%'); $('tower').style.setProperty('--load', '0%'); body.classList.add('loading'); $('count').className = 'count'; $('count').replaceChildren(); $('count').hidden = false; $('bonus').hidden = false; hud();
   }
   function count() {
     const beat = C.BONUS.countMs / 3, n = Math.floor(G.t / beat), share = Math.min(1, Math.pow(G.t / (beat * 2), 2.4));
@@ -179,7 +179,7 @@
       b.type = 'button'; b.className = 'card ' + c.type; b.innerHTML = '<span class="art">' + ICON[c.id] + '</span><b></b><small></small>';
       b.querySelector('b').textContent = name; b.querySelector('small').textContent = does;
       if (G.chosen.includes(i)) b.classList.add('taken');
-      b.onpointerdown = (e) => { e.preventDefault(); choose(i); }; b.onclick = () => choose(i);
+      b.onpointerdown = (e) => { e.preventDefault(); choose(i); }; b.onclick = (e) => { if (!e.detail) choose(i); }; // detail 0: keyboard or screen reader. A pointer has chosen on press.
       return b;
     }));
   }
@@ -353,7 +353,7 @@
     $('final').textContent = r.score; $('build').replaceChildren(...build());
     $('extra').hidden = $('extraNote').hidden = !r.bonus; $('extra').textContent = '+' + r.bonus; $('extraNote').textContent = T.extra;
     $('beat').hidden = !G.beat; $('beat').textContent = G.beat ? T[G.beat] : '';
-    $('rank').textContent = T.rank(G.saved ? scores.findIndex((s) => s.at === G.saved) + 1 : C.rankOf(scores, r.score));
+    $('rank').textContent = T.rank(G.saved && scores.findIndex((s) => s.at === G.saved) + 1 || C.rankOf(scores, r.score)); // a full list may have dropped a low score
     $('meters').innerHTML = [['memory'], ['reflex', T.ms(r.ms)], ['control']].map(([k, note]) =>
       '<div><dt>' + T[k] + '</dt><i style="--v:' + r[k] + '%"></i><dd>' + r[k] + '</dd>' + (note ? '<small>' + note + '</small>' : '') + '</div>').join('');
     $('save').textContent = G.saved ? T.saved : T.save;

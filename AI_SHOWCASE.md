@@ -44,3 +44,15 @@ Claude then tested it again in Chrome, outside WebStorm. The second window and s
 **A title nobody noticed.** The author had played many runs without noticing the titles. Claude drew three ways to show them, and the author chose the card: the shutters close, open again, and the building has become the player's card, with title, score and ratings in one place. Nearly every simulated player had also been an Anchor, because the usual rating for control was set too low. It went from 78 to 90. In 300 simulated games the titles then came out as 40% Anchor, 37% Caller, 19% Entry and 4% Rookie. These are still simulated players. Claude did this outside JetBrains tools.
 
 **The way into round 4.** The author wanted the building to fill up with gold like a progress bar while the countdown runs, slowly and then fast, and full on one. The author also mixed two of Claude's ideas for the numbers: windows that open one after another, and round badges that slam into place, in black. Claude did this outside JetBrains tools.
+
+**A review of the cards and the golden window, 29 December 2026.** In WebStorm, through JetBrains Air, Claude followed `.junie/review-cards.md`. The features themselves were made earlier, outside JetBrains tools, and were already committed and pushed when this review began. Claude read all of `core.js` and `game.js`, and the texts and styles they use. It found five small problems, reproduced each one, and fixed each with a one-line change:
+
+1. A press on a card in the first 0.6 seconds of a pick is ignored, so that a leftover tap takes nothing. Letting go after that moment still took the card. Now only the press counts, and the keyboard still works.
+2. With 100 better scores on the board, saving a low score showed "Place 0 here". It now keeps the real place.
+3. The golden window's prize screen showed the last run's prize for one frame.
+4. The way into round 4 showed the last run's gold level for one frame.
+5. With reduced motion on, the card about to be taken when time runs out had no highlight. It now has a still one.
+
+The first four are in `game.js`, the last in `style.css`. No bug was found in `core.js`, so no rule test was added. Balance, chances, points and texts are the same. All 63 rule tests passed before and after.
+
+One full run was played in the IDE Browser by a script that read the page and pressed real number keys: both picks, a golden window, round 4 and the result. Fixes 2 to 4 were also checked there, on a temporary copy with a full board. The rest was checked in Microsoft Edge, outside WebStorm: fixes 1 and 5, leaving and hiding the page in seven phases, prizes and cards with pauses, damaged scores, simulated touch, double taps, and the 40-player run. Not checked: a real touch screen, a real number pad, a person playing, switching tabs by hand (hiding was simulated), and All rivals together with Cover in a browser (only read in the code).
