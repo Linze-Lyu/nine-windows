@@ -6,6 +6,7 @@
 <meta name="claude:search" content="Nine Windows is a 70-second arcade reaction game set on a sunlit white tower with nine shuttered windows. The player remembers which windows rivals appear in, then taps them quickly while leaving teammates alone, and picks two power-up cards between rounds that change how the run is played. It has a local leaderboard, a second-screen scoreboard and booth settings. Similar to whack-a-mole, a memory game and an aim trainer.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="style.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath fill='%230f2347' d='M0 0h100v100H0z'/%3E%3Cpath d='M12 100 22 80h56l10 20z' fill='%23a81d14'/%3E%3Cpath d='M14 10 34 32h32L86 10l-4 42-14 28H32L18 52z' fill='%23f0392b'/%3E%3Cpath d='M26 46l20 8-3 9-14-4zM74 46l-20 8 3 9 14-4z' fill='%23fff'/%3E%3C/svg%3E">
 </head>
 <body data-view="home">
 
@@ -33,13 +34,8 @@
     </div>
 
     <form class="result only-result" id="resultForm" autocomplete="off">
-      <h2 id="role"></h2>
-      <p id="roleNote"></p>
-      <p class="final"><output id="final">0</output><strong class="extra" id="extra" hidden></strong><span id="rank"></span></p>
-      <p class="note" id="extraNote" hidden></p>
       <p class="beat" id="beat" hidden></p>
       <ul class="picked" id="build"></ul>
-      <dl id="meters"></dl>
       <div class="save" id="saveRow">
         <label for="name" data-t="initials">Your initials</label>
         <input id="name" maxlength="3" inputmode="text" autocapitalize="characters" spellcheck="false" placeholder="AAA">
@@ -57,7 +53,17 @@
     <div class="roof" aria-hidden="true"></div>
     <p class="sign" id="sign" role="status"></p>
     <div class="bar" aria-hidden="true"><i id="time"></i></div>
-    <div class="grid" id="grid"><div class="cards" id="cards" hidden></div><div class="reveal" id="reveal" role="status" hidden></div><div class="count" id="count" hidden></div></div>
+    <div class="grid" id="grid"><div class="cards" id="cards" hidden></div><div class="reveal" id="reveal" role="status" hidden></div><div class="count" id="count" hidden></div>
+      <div class="idcard only-result" id="idcard">
+        <div class="top"><span id="emblem" aria-hidden="true"></span><h2 id="role"></h2></div>
+        <div class="low">
+          <p id="roleNote"></p>
+          <p class="final"><output id="final">0</output><strong class="extra" id="extra" hidden></strong><span id="rank"></span></p>
+          <p class="note" id="extraNote" hidden></p>
+          <dl id="meters"></dl>
+        </div>
+      </div>
+    </div>
     <div class="door" aria-hidden="true"></div>
   </section>
 

@@ -94,7 +94,6 @@ h1{font:400 clamp(36px,4.5vw,calc(57.6*var(--u)))/.95 var(--sign)}
 .chip{display:inline-grid;place-items:center;flex:none;width:1.5em;height:1.5em}.chip svg{width:84%}
 .picked{display:flex;flex-wrap:wrap;gap:calc(8*var(--u)) calc(16*var(--u));font-weight:700}.picked:empty{display:none}.picked li{display:flex;align-items:center;gap:calc(7*var(--u))}
 .picked li.used{opacity:.4}
-.result .picked{margin:0 0 calc(12*var(--u))}
 
 /* Golden window */
 :root{--gold:#ffc400;--gold2:#e79a00}
@@ -112,12 +111,19 @@ h1{font:400 clamp(36px,4.5vw,calc(57.6*var(--u)))/.95 var(--sign)}
 .reveal b{font:400 clamp(26px,3.4vw,calc(44*var(--u)))/1.1 var(--sign);margin-top:calc(36*var(--u))}
 .reveal small{min-height:2.6em;font-size:clamp(15px,1.7vw,calc(22*var(--u)));line-height:1.3;font-weight:700;margin-top:calc(8*var(--u));padding:0 12px;text-wrap:balance}
 .reveal.done span{animation:taken .3s ease-out}
-.count b{font:400 min(40vw,calc(230*var(--u)))/1 var(--sign);animation:count .9s ease-out}@keyframes count{from{scale:1.5}30%{scale:1}}
-.gold .tower{background:var(--sun);box-shadow:inset calc(-22*var(--u)) 0 0 var(--gold2)}.gold .count{background:none}.gold .bar{background:#fff}.gold .bar i{background:var(--red)}
+.count{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4.2%;place-content:center stretch;padding:0;background:none;pointer-events:none}
+.count b{display:grid;place-items:center;width:112%;margin-left:-6%;aspect-ratio:1;border-radius:50%;background:#0b0d14;color:#fff;font:400 min(17vw,calc(104*var(--u)))/1 var(--sign);box-shadow:0 0 0 calc(7*var(--u)) #fff,0 calc(10*var(--u)) 0 calc(7*var(--u)) #0b0d1433;animation:slam .34s cubic-bezier(.3,0,.2,1)}
+.count b:not(:last-child){scale:.78;transition:scale .15s}
+@keyframes slam{0%{scale:2.6;opacity:0}45%{scale:.78;opacity:1}70%{scale:1.1}100%{scale:1}}
+.count.blast b{animation:burst .33s ease-out forwards}@keyframes burst{to{scale:2.4;opacity:0}}
+.tower{isolation:isolate}
+:is(.gold,.loading) .tower::before{content:"";position:absolute;z-index:-1;inset:auto 0 0;height:100%;background:var(--sun);box-shadow:inset calc(-22*var(--u)) 0 0 var(--gold2)}
+.loading .tower::before{height:var(--load,0%)}
+.loading .tower::after{content:"";position:absolute;z-index:3;inset:auto 0 var(--load,0%);height:calc(8*var(--u));background:#fff;box-shadow:0 0 calc(18*var(--u)) calc(6*var(--u)) #ffe27a}
+.loading .bar{visibility:hidden}.loading .sign{font-size:clamp(28px,3.4vw,calc(44*var(--u)))}.gold .count{background:none}.gold .bar{background:#fff}.gold .bar i{background:var(--red)}
 .extra{font:400 clamp(24px,2.8vw,calc(36*var(--u)))/1 var(--sign);color:var(--deep);background:var(--gold);padding:calc(5*var(--u)) calc(9*var(--u));width:fit-content}
 .hud .extra{display:block;margin-top:calc(8*var(--u))}.hud .extra[hidden]{display:none}
-.final .extra{font-size:calc(26*var(--u))}
-.result .note{font-size:calc(15*var(--u));margin:calc(-6*var(--u)) 0 calc(12*var(--u))}
+.final .extra{font-size:calc(24*var(--u))}
 .chip.golden{background:var(--gold);color:var(--deep)}
 #list strong{font-weight:800;background:var(--gold);padding:0 .3em;display:inline-block}
 .cards.four{grid-template-columns:repeat(2,minmax(0,1fr));gap:calc(24*var(--u)) 4.2%}
@@ -134,16 +140,25 @@ h1{font:400 clamp(36px,4.5vw,calc(57.6*var(--u)))/.95 var(--sign)}
 .streak b.hot{background:var(--sun);color:var(--deep)}
 .dots{display:flex;gap:calc(10*var(--u))}.dots li{width:calc(44*var(--u));height:calc(12*var(--u));background:#fff8}.dots li.on{background:var(--deep)}
 
-/* Result */
-.result h2{font:400 clamp(34px,4.4vw,calc(56.3*var(--u)))/1 var(--sign)}
-.result>p{font-size:calc(18*var(--u));font-weight:650;margin-top:calc(8*var(--u))}
-.result .final{display:flex;flex-wrap:wrap;align-items:baseline;gap:calc(4*var(--u)) calc(14*var(--u));margin:calc(14*var(--u)) 0}
+/* Result: the building turns into the player's card. The rest stands next to it. */
+.idcard{position:absolute;z-index:8;inset:-1% calc(12*var(--u)) 1% 0;margin:0 8%;display:grid;grid-template-rows:36% 1fr;overflow:hidden;background:#fff;box-shadow:0 0 0 calc(6*var(--u)) var(--deep),0 calc(14*var(--u)) 0 0 var(--deep)}
+.idcard::before,.idcard::after{content:"";position:absolute;z-index:2;top:0;bottom:0;width:50.5%;background:repeating-linear-gradient(var(--cobalt) 0 calc(9*var(--u)),var(--cobalt2) calc(9*var(--u)) calc(12*var(--u)));transform:scaleX(0);animation:unshut .3s ease-in .45s backwards}
+.idcard::before{left:0;transform-origin:left}.idcard::after{right:0;transform-origin:right}
+.idcard .top{display:flex;align-items:center;justify-content:center;gap:calc(18*var(--u));padding:0 5%;background:var(--sun)}
+.idcard.entry .top{background:var(--red);color:#fff}.idcard.anchor .top{background:var(--sky)}.idcard.rookie .top{background:var(--shade)}
+#emblem{height:68%;aspect-ratio:1;flex:none}#emblem svg{display:block;width:100%;height:100%}
+.idcard h2{font:400 clamp(30px,3.8vw,calc(48*var(--u)))/1 var(--sign)}:lang(zh) .idcard h2{font-size:clamp(38px,4.8vw,calc(62*var(--u)));font-weight:900;white-space:nowrap}
+.idcard .low{display:grid;align-content:space-evenly;padding:calc(8*var(--u)) 7%}
+#roleNote{font-size:calc(17*var(--u));font-weight:700;line-height:1.25}
+.final{display:flex;flex-wrap:wrap;align-items:baseline;gap:calc(4*var(--u)) calc(12*var(--u));font-weight:700}
 .final output{font:400 calc(46*var(--u))/1 var(--sign)}
-.result .beat{width:fit-content;max-width:100%;margin:calc(-4*var(--u)) 0 calc(14*var(--u));padding:calc(4*var(--u)) calc(10*var(--u));background:var(--sun);font-weight:700}
-dl{display:grid;gap:calc(10*var(--u));max-width:calc(400*var(--u))}
-dl div{display:grid;grid-template-columns:5.2em 1fr 2.2em;gap:calc(2*var(--u)) calc(10*var(--u));align-items:center;font-weight:700}
-dl i{height:calc(14*var(--u));background:#fff8;display:block}dl i::before{content:"";display:block;height:100%;width:var(--v);background:var(--deep)}
-dl small{grid-column:2/-1;font-size:calc(14*var(--u));font-weight:500}
+.idcard .note{font-size:calc(14*var(--u));font-weight:600}
+dl{display:grid;gap:calc(9*var(--u))}
+dl div{display:grid;grid-template-columns:4.6em 1fr 2em;gap:0 calc(10*var(--u));align-items:center;font-weight:700}
+dl dd{text-align:right}dl i{height:calc(14*var(--u));background:var(--shade);display:block}dl i::before{content:"";display:block;height:100%;width:var(--v);background:var(--deep)}
+dl small{grid-column:2/-1;font-size:calc(14*var(--u));font-weight:500;line-height:1.2}
+.result{width:min(100%,calc(276*var(--u)));margin:0 calc(14*var(--u)) 0 auto}
+.result .beat{width:fit-content;max-width:100%;margin:0 0 calc(16*var(--u));padding:calc(4*var(--u)) calc(10*var(--u));background:var(--sun);font-weight:700}
 .save{display:flex;flex-wrap:wrap;gap:calc(8*var(--u)) calc(12*var(--u));align-items:center;margin-top:calc(20*var(--u))}
 .save label{width:100%;font-weight:700}
 .save input{width:5.2em;font:400 calc(24*var(--u))/1 var(--sign);text-transform:uppercase;text-align:center;padding:calc(10*var(--u));border:calc(4*var(--u)) solid var(--deep);background:#fff;user-select:text}
@@ -194,9 +209,12 @@ body[data-view=board] #list li{grid-template-columns:1.7em 3em 5em 1fr}body[data
  .go:not(.small){width:100%}.hint{margin-top:14px}
  .hud{grid-template-columns:1fr auto;align-items:end;gap:8px}.score output{font-size:40px}.streak output{font-size:30px}.streak b{font-size:19px;padding:6px 9px}
  .dots,.hud .picked{grid-column:1/-1}.hud .picked{min-height:26px}.hud .picked:empty{display:flex}.dots li{flex:1;height:8px}
- body[data-view=result] .tower{display:none}
+ /* Phones: the card comes first, without the building around it. */
+ body[data-view=result] .tower{order:-1;background:none;box-shadow:none;margin:0;padding:0}body[data-view=result] .tower>:not(.grid){display:none}body[data-view=result] .grid{padding:6px 6px 0;aspect-ratio:auto;height:max(400px,min(56dvh,500px))}body[data-view=result] .win{visibility:hidden}.idcard{inset:6px;margin:0}.result{width:auto;margin:12px 0 0}
  .tower{margin-inline:5%}
  .card{grid-template-rows:44% auto 1fr}.four .card{grid-template-rows:38% auto 1fr}.card b{font-size:14px;padding-top:9px}.card small{font-size:13px;line-height:1.2;padding:5px 3px}
 }
-@media(max-height:620px) and (min-width:641px){.lead{margin:8px 0}.key{margin-bottom:12px}.hint{display:none}.last{margin-top:12px}.result small{display:none}.result .final{margin:8px 0}.result .beat{margin:0 0 8px}.save{margin-top:10px}.sign{height:46px}.card{grid-template-rows:34% auto 1fr}.card b{font-size:12px;padding-top:6px}.card small{font-size:12px;line-height:1.1;padding:3px 2px}}
+@media(max-height:620px) and (min-width:641px){.lead{margin:8px 0}.key{margin-bottom:12px}.hint{display:none}.last{margin-top:12px}.idcard small,#roleNote,.idcard .note{display:none}.idcard h2{font-size:26px}.final output{font-size:30px}dl{gap:3px;font-size:14px}.result .beat{margin:0 0 8px}.save{margin-top:10px}.sign{height:46px}.card{grid-template-rows:34% auto 1fr}.card b{font-size:12px;padding-top:6px}.card small{font-size:12px;line-height:1.1;padding:3px 2px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important}.pop{animation-duration:.6s!important}}
+@media(max-height:480px) and (min-width:641px){.idcard{margin:0 2%;grid-template-rows:26% 1fr}.idcard h2,:lang(zh) .idcard h2{font-size:20px}.final output{font-size:22px}.final .extra{font-size:16px}dl{gap:0;font-size:12px}dl i{height:8px}.idcard .low{padding:2px 5%}}
+@media(max-width:1200px),(max-aspect-ratio:1/1){.idcard:has(#extra:not([hidden])) small{display:none}}

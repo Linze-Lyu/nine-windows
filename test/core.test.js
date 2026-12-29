@@ -126,10 +126,11 @@ test('each title goes to the player who earned it', () => {
   assert.equal(most({ ms: 400, memory: 0.6, slips: 0.12 }), 'entry');
 });
 
+// The queue is a guess: none to about five wrong taps a run. Real players' results should replace it.
 test('in a mixed queue no title is rare and none takes over', () => {
   const n = { caller: 0, anchor: 0, entry: 0 }, rand = C.rng(5), players = 1500;
   for (let s = 0; s < players; s++)
-    n[playAs(s, { ms: 380 + rand() * 300, memory: 0.5 + rand() * 0.5, slips: rand() * 0.16 }).role]++;
+    n[playAs(s, { ms: 380 + rand() * 300, memory: 0.5 + rand() * 0.5, slips: rand() * 0.06 }).role]++;
   for (const k of Object.keys(n)) assert.ok(n[k] > players * 0.2 && n[k] < players * 0.5, JSON.stringify(n));
 });
 
@@ -406,7 +407,7 @@ const odds = (n) => { let k = 0; for (let s = 0; s < 40000; s++) if (C.gateOf(s)
 
 test('golden window: at most one a run, a chance and never a promise', () => {
   const near = (a, b) => assert.ok(Math.abs(a - b) < 0.012, a + ' vs ' + b);
-  near(odds(0), 0.25); near(odds(1), 0.75 * 0.3); near(odds(2), 0.75 * 0.7 * 0.2); near(odds(-1), 0.75 * 0.7 * 0.8);
+  near(odds(0), 0.35); near(odds(1), 0.65 * 0.32); near(odds(2), 0.65 * 0.68 * 0.28); near(odds(-1), 0.65 * 0.68 * 0.72);
 });
 
 test('golden window: always finds a readable spot and moves nothing else', () => {
@@ -485,3 +486,27 @@ test('ranking goes by the first three rounds; the round 4 points are only shown'
 });
 
 test('three cards are kept with a score', () => assert.equal(C.cleanScores([{ score: 1, cards: ['chain', 'more', 'gamble', 'slow'] }])[0].cards.length, 3));
+
+test('a title takes more than a lucky tap: under a quarter of the rivals is still a rookie', () => {
+  const role = (caught, seen) => {
+    const run = C.newRun();
+    for (let i = 0; i < seen; i++) C.apply(run, i < caught ? 'tag' : 'escape', { ms: 340, up: 800 });
+    return C.report(run).role;
+  };
+  assert.equal(role(1, 42), 'rookie'); assert.equal(role(10, 42), 'rookie');
+  assert.notEqual(role(11, 42), 'rookie');
+});
+
+test('titles: a perfect memory beats a couple of wrong taps, and staying nearly clean still earns Anchor', () => {
+  const role = (remembered, wrong, ms) => {
+    const run = C.newRun();
+    for (let i = 0; i < 12; i++) C.apply(run, i < remembered ? 'tag' : 'escape', { ms, up: 800, rush: true });
+    for (let i = 0; i < 30; i++) C.apply(run, 'tag', { ms, up: 800 });
+    for (let i = 0; i < wrong; i++) C.apply(run, 'empty', {});
+    return C.report(run).role;
+  };
+  assert.equal(role(12, 0, 520), 'caller');
+  assert.equal(role(12, 2, 520), 'caller');
+  assert.equal(role(9, 0, 520), 'anchor');
+  assert.equal(role(9, 2, 400), 'entry');
+});

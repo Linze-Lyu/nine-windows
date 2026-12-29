@@ -5,8 +5,8 @@ self.NineText = {
     keyRival: 'Tap rivals. Faster scores more.', keyMate: 'Leave your teammates alone.',
     play: 'Play', hint: 'Three rounds, two card picks, about 70 seconds. Touch, mouse or number pad.',
     score: 'Score', streak: 'Streak', board: 'Top scores', none: 'No scores yet. The first one is yours to set.',
-    round: (n) => 'Round ' + n, watch: 'Remember these. They come here first.', hold: 'Catch them', double: 'Double points!', full: 'All caught!', ready: 'Nine Windows', over: 'Time',
-    pickTwo: 'Pick two cards', pickOne: 'One more', gold: 'Golden window!', goldOpen: 'What is inside?', bonus: 'Round 4', extra: 'Round 4 points. They do not count for places.',
+    round: (n) => 'Round ' + n, watch: 'Remember these. They come here first.', hold: 'Catch them', double: 'Double points!', full: 'All caught!', ready: 'Nine Windows', yours: 'Your title',
+    pickTwo: 'Pick two cards', pickOne: 'One more', gold: 'Golden window!', goldOpen: 'What is inside?', bonus: 'Round 4', tapAll: 'Tap them all!', extra: 'Round 4 points, not ranked.',
     prizes: {
       two: ['Two cards', 'Pick 2 of 4 this time'], all: ['All rivals', 'Next: teammates turn rival for 6 s'], max: ['Max power', 'Next: ×5 for 6 s'],
       auto: ['Auto catch', 'Next: 5 rivals caught for you'], bonus: ['Round 4', 'Only rivals. 10 seconds. Tap them all!'],
@@ -29,7 +29,7 @@ self.NineText = {
     clear: 'Clear all scores', clearSure: 'Tap again to clear all scores', cleared: 'Scores cleared', done: 'Done',
     soundOn: 'Sound on', soundOff: 'Sound off', win: (n) => 'Window ' + n,
     reflex: 'Reflex', memory: 'Memory', control: 'Control',
-    ms: (n) => n === null ? 'no timed taps' : n + ' ms typical tap', mem: 'of remembered windows caught', ctl: 'of taps that counted',
+    ms: (n) => n === null ? 'no timed taps' : n + ' ms typical tap',
     roles: {
       caller: ['Caller', 'You read the building and remembered it.'],
       anchor: ['Anchor', 'You waited for the right window.'],
@@ -42,8 +42,8 @@ self.NineText = {
     keyRival: '点对手，越快分越高。', keyMate: '别碰你的队友。',
     play: '开始', hint: '共三关，中途选两张卡，约 70 秒。可用触屏、鼠标或数字小键盘。',
     score: '得分', streak: '连击', board: '排行榜', none: '还没有成绩，等你来开张。',
-    round: (n) => '第 ' + n + ' 关', watch: '记住这几扇窗，他们会先出来', hold: '抓住他们', double: '双倍分！', full: '全中！', ready: '九扇窗', over: '时间到',
-    pickTwo: '选两张卡', pickOne: '再选一张', gold: '金窗！', goldOpen: '窗里是什么？', bonus: '第四关', extra: '第四关加分，不算进排名',
+    round: (n) => '第 ' + n + ' 关', watch: '记住这几扇窗，他们会先出来', hold: '抓住他们', double: '双倍分！', full: '全中！', ready: '九扇窗', yours: '你的称号',
+    pickTwo: '选两张卡', pickOne: '再选一张', gold: '金窗！', goldOpen: '窗里是什么？', bonus: '第四关', tapAll: '见人就点！', extra: '第四关加分，不算进排名',
     prizes: {
       two: ['4 选 2', '这次可以选两张卡'], all: ['全员对手', '下一关：队友变对手，6 秒'], max: ['倍率爆表', '下一关：×5，持续 6 秒'],
       auto: ['自动抓捕', '下一关：自动抓 5 个'], bonus: ['第四关', '只有对手，10 秒狂点！'],
@@ -66,7 +66,7 @@ self.NineText = {
     clear: '清空所有成绩', clearSure: '再点一次，清空所有成绩', cleared: '成绩已清空', done: '完成',
     soundOn: '声音开', soundOff: '声音关', win: (n) => '第 ' + n + ' 扇窗',
     reflex: '反应', memory: '记忆', control: '克制',
-    ms: (n) => n === null ? '没有计时点击' : '通常 ' + n + ' 毫秒点中', mem: '记住的窗户抓中比例', ctl: '有效点击比例',
+    ms: (n) => n === null ? '没有计时点击' : '通常 ' + n + ' 毫秒点中',
     roles: {
       caller: ['指挥', '你看懂了这栋楼，而且记住了。'],
       anchor: ['守点', '你等到了对的那扇窗。'],

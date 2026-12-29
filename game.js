@@ -68,6 +68,8 @@
     pick: () => { tone(587, .12, 'triangle', .25); setTimeout(() => tone(880, .25, 'triangle', .25), 90); },
     gold: () => [784, 988, 1175].forEach((f, i) => setTimeout(() => tone(f, .14, 'triangle', .22), i * 60)),
     won: () => [523, 659, 784, 1047, 1319].forEach((f, i) => setTimeout(() => tone(f, .22, 'square', .08), i * 70)),
+    load: (n) => tone(262 * Math.pow(1.095, n), .16, 'triangle', .2),
+    slam: (n) => { tone(150 + n * 25, .28, 'square', .16, 45); tone(90, .3, 'sine', .4, 40); },
     tick: () => tone(880, .05, 'square', .05),
     round: () => tone(392, .35, 'triangle', .25, 784),
     end: () => [523, 659, 784].forEach((f, i) => setTimeout(() => tone(f, .35, 'triangle', .22), i * 110)),
@@ -127,7 +129,7 @@
     $('time').style.transform = 'scaleX(0)';
   }
   /* After a round whose golden window was tapped: the prizes spin and one stays. */
-  const REVEAL = { spin: 1300, all: 3000 };
+  const REVEAL = { spin: 1300, all: 3000, bonus: 2000 };
   function openReveal() {
     G.prize = (G.trial && G.trial.prize) || C.prizeOf(G.seed, G.round);
     Object.assign(G, { phase: 'reveal', t: 0, live: [], face: '' });
@@ -148,10 +150,22 @@
     $('reveal').hidden = true;
     if (G.round < C.ROUNDS.length - 1) openPick(); else if (G.prize === 'bonus') openBonus(); else nextRound();
   };
-  /* Round 4: three, two, one, then ten seconds of rivals. Fixed points, kept apart from the score. */
+  /* Round 4: three, two, one in the middle windows while the building fills up with gold, slowly and then fast,
+     full as the one lands. Then ten seconds of rivals. Fixed points, kept apart from the score. */
   function openBonus() {
-    Object.assign(G, { phase: 'count', t: 0, live: [], next: 0, face: '', bonus: C.bonusRound(G.seed) });
-    closeAll(); sign(T.bonus); body.classList.add('gold'); $('count').hidden = false; $('bonus').hidden = false; hud();
+    Object.assign(G, { phase: 'count', t: 0, live: [], next: 0, face: 0, step: -1, bonus: C.bonusRound(G.seed) });
+    closeAll(); sign('0%'); body.classList.add('loading'); $('count').className = 'count'; $('count').replaceChildren(); $('count').hidden = false; $('bonus').hidden = false; hud();
+  }
+  function count() {
+    const beat = C.BONUS.countMs / 3, n = Math.floor(G.t / beat), share = Math.min(1, Math.pow(G.t / (beat * 2), 2.4));
+    for (; G.face <= n; G.face++) {
+      const b = document.createElement('b'); b.textContent = 3 - G.face; $('count').append(b);
+      show(3 + G.face, ''); SFX.slam(G.face);
+    }
+    if (share < 1) {
+      $('tower').style.setProperty('--load', share * 100 + '%'); $('sign').textContent = Math.floor(share * 100) + '%';
+      const step = Math.floor(share * 10); if (step !== G.step) { G.step = step; SFX.load(step); }
+    } else if (!body.classList.contains('gold')) { body.classList.remove('loading'); body.classList.add('gold'); sign(T.tapAll); }
   }
 
   /* Between rounds: three tall cards open where the windows were. The middle one is taken when time runs out. */
@@ -196,11 +210,10 @@
       if (G.t >= C.PICK_MS) auto.forEach((k) => choose(k, true));
       else if (G.t > C.PICK_MS - 3000) [...$('cards').children].forEach((b, k) => b.classList.toggle('next', auto.includes(k)));
     } else if (G.phase === 'reveal') {
-      if (G.t >= REVEAL.all) afterRound(); else spin();
+      if (G.t >= (G.prize === 'bonus' ? REVEAL.bonus : REVEAL.all)) afterRound(); else spin();
     } else if (G.phase === 'count') {
-      const n = Math.ceil((C.BONUS.countMs - G.t) / 1000);
-      if (n < 1) { $('count').hidden = true; G.phase = 'bonus'; G.t = 0; SFX.won(); }
-      else if (n !== G.face) { G.face = n; $('count').replaceChildren(document.createElement('b')); $('count').firstChild.textContent = n; SFX.round(); }
+      if (G.t < C.BONUS.countMs) count();
+      else { closeAll(); $('count').classList.add('blast'); setTimeout(() => { $('count').hidden = true; }, 350); sign(T.bonus); G.phase = 'bonus'; G.t = 0; SFX.won(); }
     } else if (G.phase === 'bonus') {
       const b = G.bonus.events;
       while (G.next < b.length && b[G.next].at <= G.t) { const e = Object.assign({ seen: now }, b[G.next++]); show(e.win, 'rival'); G.live.push(e); }
@@ -327,20 +340,22 @@
     G.phase = 'done'; G.report = C.report(G.run); G.saved = null;
     G.beat = C.beats(G.report.score, G.before) ? (G.again ? 'beatMine' : 'beatLast') : '';
     if (G.trial) G.beat = ''; else lastScore = G.report.score; store('last-cards', lastScore); drawLast();
-    closeAll(); leaveBonus(); sign(T.over); SFX.end();
+    closeAll(); leaveBonus(); sign(T.yours); SFX.end();
     $('name').value = ''; $('saveRow').hidden = !!(G.trial && !G.trial.keep); $('save').disabled = false;
     setView('result'); drawResult(); idle(25);
   }
-  const leaveBonus = () => { body.classList.remove('gold'); $('count').hidden = $('bonus').hidden = $('reveal').hidden = true; };
+  const leaveBonus = () => { body.classList.remove('gold', 'loading'); $('count').hidden = $('bonus').hidden = $('reveal').hidden = true; };
   function drawResult() {
     const r = G.report, role = T.roles[r.role];
     $('role').textContent = role[0]; $('roleNote').textContent = role[1];
+    $('idcard').className = 'idcard only-result ' + r.role;
+    $('emblem').innerHTML = { caller: ICON.xray, entry: ICON.quick, anchor: ICON.shield, rookie: ART.rival }[r.role];
     $('final').textContent = r.score; $('build').replaceChildren(...build());
     $('extra').hidden = $('extraNote').hidden = !r.bonus; $('extra').textContent = '+' + r.bonus; $('extraNote').textContent = T.extra;
     $('beat').hidden = !G.beat; $('beat').textContent = G.beat ? T[G.beat] : '';
     $('rank').textContent = T.rank(G.saved ? scores.findIndex((s) => s.at === G.saved) + 1 : C.rankOf(scores, r.score));
-    $('meters').innerHTML = [['reflex', T.ms(r.ms)], ['memory', T.mem], ['control', T.ctl]].map(([k, note]) =>
-      '<div><dt>' + T[k] + '</dt><i style="--v:' + r[k] + '%"></i><dd>' + r[k] + '</dd><small>' + note + '</small></div>').join('');
+    $('meters').innerHTML = [['memory'], ['reflex', T.ms(r.ms)], ['control']].map(([k, note]) =>
+      '<div><dt>' + T[k] + '</dt><i style="--v:' + r[k] + '%"></i><dd>' + r[k] + '</dd>' + (note ? '<small>' + note + '</small>' : '') + '</div>').join('');
     $('save').textContent = G.saved ? T.saved : T.save;
   }
   function save() {
@@ -400,7 +415,7 @@
     $('clear').textContent = T.clear; $('event').value = cfg.event;
     if (view === 'home') sign(T.ready);
     if (G && G.phase === 'pick') drawCards();
-    if (view === 'result') { sign(T.over); drawResult(); }
+    if (view === 'result') { sign(T.yours); drawResult(); }
     drawBoard(); drawLast();
   }
 

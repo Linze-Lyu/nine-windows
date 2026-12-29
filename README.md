@@ -13,6 +13,8 @@ A booth mini game made for Cloud9 x JetBrains: Sky's The Limit Hackathon 2026, C
 4. After rounds 1 and 2, pick one of three cards. There are twelve, for memory, reflex or control. The first lasts to the end, the second is for the last round.
 5. Some runs have a golden window. Tap it for a random prize when the round ends. In round 3 it opens a fourth round: ten seconds of rivals only.
 
+The result card gives a title for what stood out most: Caller for memory, Entry for reflex, Anchor for control. Catch fewer than a quarter of the rivals and you are a Rookie.
+
 Three rounds and two picks, about 70 seconds. A golden window can add up to 20. Use a mouse, touch, the number pad or the number row.
 
 ## Run it

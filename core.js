@@ -23,11 +23,11 @@
   const PICK_MS = 10000;
   // The golden window: at most one a run, by chance. chance: per round, if none has shown yet.
   // What it gives is drawn when the round ends. Prizes from round 1 help in rounds 2 and 3, prizes from round 2 in round 3.
-  const GATE = { chance: [0.25, 0.3, 0.2], up: 1100, prizes: [['two', 'all', 'max', 'auto'], ['all', 'max', 'auto'], ['bonus']], buffMs: 6000, autoCatches: 5, maxTo: 5, autoMs: 300 };
+  const GATE = { chance: [0.35, 0.32, 0.28], up: 1100, prizes: [['two', 'all', 'max', 'auto'], ['all', 'max', 'auto'], ['bonus']], buffMs: 6000, autoCatches: 5, maxTo: 5, autoMs: 300 };
   // Round 4 opens only through a golden window in round 3: rivals and nothing else.
   const BONUS = { countMs: 3000, ms: 10000, gap: 380, up: 800, points: 150 };
   // Usual ratings, set from simulated players. Replace with real players' numbers once there are enough.
-  const USUAL = { reflex: { mid: 50, spread: 17 }, memory: { mid: 75, spread: 16 }, control: { mid: 78, spread: 11 } };
+  const USUAL = { reflex: { mid: 50, spread: 17 }, memory: { mid: 75, spread: 16 }, control: { mid: 90, spread: 11 } };
   const POINTS = { tag: 100, speedMax: 100, rushFactor: 2, matePenalty: 150, streakStep: 5, maxMultiplier: 4,
     moreFactor: 3, chainStep: 3, quickMs: 500, quickBonus: 200, cover: 200, feverMs: 12000, turbo: 1.5, turboUp: 0.88, slow: 2, slowStep: 3, gamble: 2, gambleMates: 5, gambleRivals: -2, gambleGap: 560, gambleUp: 720 };
 
@@ -267,8 +267,8 @@
     // far more common than a perfect reflex. The biggest lead over usual names the title.
     const lead = (k, value) => (value - USUAL[k].mid) / USUAL[k].spread;
     const leads = [['anchor', lead('control', control)], ['entry', lead('reflex', reflex)], ['caller', lead('memory', memory)]];
-    const role = !run.tags ? 'rookie' : leads.sort((a, b) => b[1] - a[1])[0][0];
-    return { score: run.score, bonus: run.bonus, ms, reflex, memory, control, best: run.best, tags: run.tags, rivals: run.rivals, mateHits: run.mateHits, role };
+    const role = run.tags < run.rivals / 4 || !run.tags ? 'rookie' : leads.sort((a, b) => b[1] - a[1])[0][0];
+    return { score: run.score, bonus: run.bonus, ms, reflex, memory, control, best: run.best, tags: run.tags, rivals: run.rivals, mateHits: run.mateHits, role, leads: Object.fromEntries(leads) };
   }
 
   const cleanName = (s) => String(s || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 3);
