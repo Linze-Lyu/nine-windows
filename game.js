@@ -295,11 +295,11 @@
         if (e.kind === 'mate' && G.buff.on && G.buff.id === 'all') Object.assign(e, { kind: 'rival', turned: true });
         if (e.kind === 'rival' && !e.rush && G.buff.on && G.buff.left > 0) { e.auto = true; G.buff.left--; }
         if (e.kind === 'gate') { show(e.win, 'gold'); wins[e.win].classList.add('gate'); SFX.gold(); }
-        else if (e.kind === 'feint') { clearTimeout(shut[e.win]); wins[e.win].classList.remove('open', 'hit', 'bad'); wins[e.win].classList.add('feint'); } else show(e.win, e.kind);
+        else if (e.kind === 'feint') { clearTimeout(shut[e.win]); wins[e.win].classList.remove('open', 'hit', 'bad', 'slow'); wins[e.win].classList.add('feint'); } else show(e.win, e.kind);
         if (e.slow) wins[e.win].classList.add('slow');
         G.live.push(e);
       }
-      for (const e of G.live.filter((x) => x.auto && now - x.seen >= C.GATE.autoMs)) { G.live.splice(G.live.indexOf(e), 1); caught(e.win, e, C.GATE.autoMs); hud(); settle(e.win); }
+      for (const e of G.live.filter((x) => x.auto && now - x.seen >= C.GATE.autoMs)) { G.live.splice(G.live.indexOf(e), 1); caught(e.win, e, C.GATE.autoMs); hud(); settle(e.win, REACT); }
       G.live = G.live.filter((e) => {
         if (now - e.seen < e.up) return true;
         hide(e.win);
