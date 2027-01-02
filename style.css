@@ -60,15 +60,16 @@ h1{font:400 clamp(36px,4.5vw,calc(57.6*var(--u)))/.95 var(--sign)}
 .win.feint::before,.win.feint::after{transform:scaleX(.82)}
 .win svg{position:absolute;inset:auto 0 0;width:100%;height:94%;transform:translateY(100%);transition:transform .1s ease-out}
 .win.open svg{transform:none}
-.win.hit svg{transform:translateY(100%) rotate(-14deg);transition-duration:.18s}
+.win.hit svg{transform:none;animation:squash .3s ease-out}.win.bad svg{transform:none;animation:flinch .3s linear}
+@keyframes squash{25%{transform:scale(1.18,.78) translateY(10%)}55%{transform:scale(.94,1.08)}}@keyframes flinch{20%,60%{transform:translateX(-7%)}40%,80%{transform:translateX(7%)}}
 .win.hit{background:var(--sun)}.win.bad{background:var(--red)}
 .win .n{position:absolute;z-index:3;left:50%;top:7%;translate:-50%;font:400 clamp(20px,2.4vw,calc(30.7*var(--u)))/1 var(--sign);color:var(--sun);opacity:0}
 .win.open .n:not(:empty){opacity:1}
-.pop{position:absolute;z-index:5;left:50%;top:38%;font:400 clamp(20px,2.4vw,calc(30.7*var(--u)))/1 var(--sign);color:var(--deep);background:#fff;padding:calc(5*var(--u)) calc(9*var(--u));pointer-events:none;translate:-50% -50%;animation:pop .6s ease-out forwards;white-space:pre;text-align:center}
+.pop{position:absolute;z-index:5;left:50%;top:21%;font:400 clamp(20px,2.4vw,calc(30.7*var(--u)))/1 var(--sign);color:var(--deep);background:#fff;padding:calc(5*var(--u)) calc(9*var(--u));pointer-events:none;translate:-50% -50%;animation:pop .6s ease-out forwards;white-space:pre;text-align:center}
 .pop.neg{background:var(--red);color:#fff}
 .door{height:clamp(calc(12*var(--u)),4vh,calc(40*var(--u)));width:20%;margin:0 auto;background:var(--deep)}
 @keyframes rattle{25%{transform:translateX(calc(-3*var(--u)))}75%{transform:translateX(calc(3*var(--u)))}}
-@keyframes pop{0%{scale:.6}25%{scale:1.1}100%{scale:1;top:12%;opacity:0}}
+@keyframes pop{0%{scale:.6}25%{scale:1.1}100%{scale:1;top:18%;opacity:0}}
 
 .win.glow{box-shadow:0 0 0 calc(5*var(--u)) var(--sun),0 calc(12*var(--u)) 0 0 var(--deep)}.win.glow::before,.win.glow::after{filter:brightness(1.7)}
 .win.slow{box-shadow:0 0 0 calc(5*var(--u)) var(--sun),0 calc(12*var(--u)) 0 0 var(--deep)}

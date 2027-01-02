@@ -2,11 +2,30 @@
 (function () {
   const C = self.NineCore, $ = (id) => document.getElementById(id), body = document.body;
 
-  // Rival: sharp corners and horns. Teammate: round, cloud hair, headset. Shape tells them apart without colour.
-  const ART = {
-    rival: '<svg viewBox="0 0 100 94" aria-hidden="true"><path d="M8 94 18 72h64l10 22z" fill="#a81d14"/><path d="M12 4 32 26h36L88 4l-4 44-14 28H30L16 48z" fill="#f0392b"/><path d="M24 40l21 8-3 9-15-4zM76 40l-21 8 3 9 15-4z" fill="#fff"/><path d="M36 68l7-5 7 5 7-5 7 5" fill="none" stroke="#fff" stroke-width="4"/></svg>',
-    mate: '<svg viewBox="0 0 100 94" aria-hidden="true"><path d="M12 94c0-18 14-24 38-24s38 6 38 24z" fill="#1f5fe0"/><circle cx="50" cy="50" r="27" fill="#ffd9b8"/><path d="M20 40a13 13 0 0 1 9-21 18 18 0 0 1 34-6 15 15 0 0 1 17 27c-9 3-16-4-30-4s-21 8-30 4z" fill="#fff"/><path d="M21 52a29 29 0 0 0 0 1v7M79 45v15" stroke="#58bdf2" stroke-width="9" stroke-linecap="round"/><circle cx="40" cy="52" r="3.6" fill="#0c2c57"/><circle cx="60" cy="52" r="3.6" fill="#0c2c57"/><path d="M40 62q10 8 20 0" fill="none" stroke="#0c2c57" stroke-width="4" stroke-linecap="round"/></svg>',
+  // Rival: red, sharp corners. Teammate: blue, round, white hair, headset. Shape tells them apart without colour.
+  // Three looks each, chosen at random, and a second face that answers a tap.
+  const art = (body) => '<svg viewBox="0 0 100 94" aria-hidden="true">' + body + '</svg>';
+  const SUIT = '<path d="M8 94 18 72h64l10 22z" fill="#a81d14"/>', TORSO = '<path d="M12 94c0-18 14-24 38-24s38 6 38 24z" fill="#1f5fe0"/><circle cx="50" cy="50" r="27" fill="#ffd9b8"/>', EARS = '<path d="M21 52v8M79 45v15" stroke="#58bdf2" stroke-width="9" stroke-linecap="round"/>';
+  const LOOKS = {
+    rival: [
+      SUIT + '<path d="M12 4 32 26h36L88 4l-4 44-14 28H30L16 48z" fill="#f0392b"/>',
+      SUIT + '<path d="M50 6 88 40 76 76H24L12 40z" fill="#a81d14"/><path d="M50 22 78 44 70 76H30L22 44z" fill="#f0392b"/>',
+      SUIT + '<path d="M50 0 58 20 76 8 74 28 92 30 80 44 72 76H28L20 44 8 30 26 28 24 8 42 20z" fill="#f0392b"/>',
+    ],
+    mate: [
+      TORSO + '<path d="M20 40a13 13 0 0 1 9-21 18 18 0 0 1 34-6 15 15 0 0 1 17 27c-9 3-16-4-30-4s-21 8-30 4z" fill="#fff"/>' + EARS,
+      '<circle cx="50" cy="12" r="12" fill="#fff"/>' + TORSO + '<path d="M22 46c0-20 12-28 28-28s28 8 28 28c-8-2-12-8-16-12-10 6-28 6-40 12z" fill="#fff"/>' + EARS,
+      TORSO + '<path d="M22 40c0-16 12-24 28-24s28 8 28 24z" fill="#fff"/><path d="M50 32h42v9H50z" fill="#cfe8fb"/>' + EARS,
+    ],
   };
+  const FACES = {
+    rival: ['<path d="M24 40l21 8-3 9-15-4zM76 40l-21 8 3 9 15-4z" fill="#fff"/><path d="M36 68l7-5 7 5 7-5 7 5" fill="none" stroke="#fff" stroke-width="4"/>',
+      '<path d="M27 40l14 14M41 40l-14 14M59 40l14 14M73 40l-14 14" stroke="#fff" stroke-width="6" stroke-linecap="round"/><ellipse cx="50" cy="67" rx="8" ry="6" fill="#fff"/>'],
+    mate: ['<circle cx="40" cy="52" r="3.6" fill="#0c2c57"/><circle cx="60" cy="52" r="3.6" fill="#0c2c57"/><path d="M40 62q10 8 20 0" fill="none" stroke="#0c2c57" stroke-width="4" stroke-linecap="round"/>',
+      '<circle cx="39" cy="50" r="7" fill="#fff"/><circle cx="61" cy="50" r="7" fill="#fff"/><circle cx="39" cy="50" r="2.6" fill="#0c2c57"/><circle cx="61" cy="50" r="2.6" fill="#0c2c57"/><ellipse cx="50" cy="66" rx="5" ry="7" fill="#0c2c57"/><path d="M76 30q7 9 0 13q-7-4 0-13" fill="#58bdf2"/>'],
+  };
+  const figure = (kind, look, hit) => art(LOOKS[kind][look] + FACES[kind][hit ? 1 : 0]);
+  const ART = { rival: figure('rival', 0), mate: figure('mate', 0) };
   // Cards: one picture each, drawn in currentColor so it works on every card colour.
   const svg = (body) => '<svg viewBox="0 0 100 100" aria-hidden="true" fill="currentColor">' + body + '</svg>';
   const big = (s) => svg('<text x="50" y="69" text-anchor="middle" font-family="Bungee,Arial Black,sans-serif" font-size="' + (s.length > 3 ? 36 : 54) + '">' + s + '</text>');
@@ -50,21 +69,40 @@
   let T = self.NineText[cfg.lang];
 
   /* Sound: made in the browser, no files. */
-  let audio = null;
-  function tone(freq, len, type, vol, slide) {
+  let audio = null, out = null, hiss = null;
+  function tone(freq, len, type, vol, slide, wait = 0) {
     if (!cfg.sound || !audio) return;
-    const o = audio.createOscillator(), g = audio.createGain(), t = audio.currentTime;
+    const o = audio.createOscillator(), g = audio.createGain(), t = audio.currentTime + wait;
     o.type = type; o.frequency.setValueAtTime(freq, t);
     if (slide) o.frequency.exponentialRampToValueAtTime(slide, t + len);
     g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + len);
-    o.connect(g).connect(audio.destination); o.start(t); o.stop(t + len);
+    o.connect(g).connect(out); o.start(t); o.stop(t + len);
   }
-  const wake = () => { try { audio = audio || new AudioContext(); audio.resume(); } catch (e) { audio = null; } };
+  // A slap: white noise through a filter, fading out fast.
+  function noise(len, vol, freq, q, type) {
+    if (!cfg.sound || !audio) return;
+    const s = audio.createBufferSource(), f = audio.createBiquadFilter(), g = audio.createGain(), t = audio.currentTime;
+    s.buffer = hiss; f.type = type || 'bandpass'; f.frequency.value = freq; f.Q.value = q;
+    g.gain.setValueCurveAtTime([1, .67, .42, .24, .125, .05, .016, .002, 0].map((x) => x * vol), t, len);
+    s.connect(f).connect(g).connect(out); s.start(t); s.stop(t + len);
+  }
+  function wake() {
+    try {
+      if (!audio) {
+        audio = new AudioContext();
+        out = audio.createDynamicsCompressor(); out.threshold.value = -8; out.ratio.value = 12; out.attack.value = .002; out.release.value = .08; out.connect(audio.destination); // fast taps overlap: keep them from crackling
+        hiss = audio.createBuffer(1, audio.sampleRate * .25, audio.sampleRate);
+        const d = hiss.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+      }
+      audio.resume();
+    } catch (e) { audio = null; }
+  }
+  const CLIMB = [0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24]; // the catch note goes up with every catch in a row
   const SFX = {
     show: (i) => tone(330 * Math.pow(1.122, i * 2), .2, 'triangle', .25),
-    tag: (m) => tone(520 + m * 130, .13, 'square', .09, 1100 + m * 200),
-    bad: () => tone(170, .3, 'sawtooth', .14, 70),
-    empty: () => tone(140, .07, 'square', .06),
+    tag: (k) => { noise(.09, 1.1, 1900, .7); noise(.04, .5, 5200, .8); tone(190, .11, 'sine', .6, 70); tone(440 * Math.pow(2, CLIMB[Math.max(0, Math.min(k, 10))] / 12), .14, 'triangle', .22, 0, .015); },
+    bad: () => { noise(.2, .9, 260, .8, 'lowpass'); tone(130, .3, 'sine', .6, 45); tone(311, .22, 'triangle', .14, 196, .06); },
+    empty: () => noise(.05, .35, 700, 1),
     pick: () => { tone(587, .12, 'triangle', .25); setTimeout(() => tone(880, .25, 'triangle', .25), 90); },
     gold: () => [784, 988, 1175].forEach((f, i) => setTimeout(() => tone(f, .14, 'triangle', .22), i * 60)),
     won: () => [523, 659, 784, 1047, 1319].forEach((f, i) => setTimeout(() => tone(f, .22, 'square', .08), i * 70)),
@@ -85,20 +123,28 @@
     grid.append(b);
     return b;
   });
+  const shown = [], shut = [], tapped = []; // per window: the figure in it, the timer that closes it, when it was last hit
   function show(i, kind, n) {
-    const w = wins[i];
+    const w = wins[i], look = Math.floor(Math.random() * 3); // only looks: never the seeded generator
+    clearTimeout(shut[i]); shown[i] = LOOKS[kind] ? { kind, look } : null;
     w.classList.remove('hit', 'bad', 'feint', 'glow', 'slow', 'gate');
-    w.querySelector('.who').innerHTML = ART[kind] || '';
+    w.querySelector('.who').innerHTML = shown[i] ? figure(kind, look) : ART[kind] || '';
     w.querySelector('.n').textContent = n || '';
     void w.offsetWidth;
     w.classList.add('open');
   }
   const hide = (i) => wins[i].classList.remove('open', 'feint', 'slow', 'gate');
-  const closeAll = () => wins.forEach((w) => { w.className = 'win'; });
+  const closeAll = () => wins.forEach((w, i) => { clearTimeout(shut[i]); w.className = 'win'; });
+  // A tap that counted: the figure keeps its look and changes its face.
+  function react(i, mark) {
+    const f = shown[i]; wins[i].classList.add(mark); tapped[i] = performance.now();
+    if (f) wins[i].querySelector('.who').innerHTML = figure(f.kind, f.look, true);
+  }
   function pop(i, text, neg) {
     const p = document.createElement('span');
     p.className = 'pop' + (neg ? ' neg' : ''); p.textContent = text;
-    wins[i].append(p); setTimeout(() => p.remove(), 600);
+    wins[i].append(p); const room = wins[i].clientWidth * .84 / p.offsetWidth; if (room < 1) p.style.fontSize = parseFloat(getComputedStyle(p).fontSize) * room + 'px'; // long words must fit the window
+    setTimeout(() => p.remove(), 600);
   }
 
   /* One clock drives a run. It stops while the tab is hidden, so nobody loses points to a pop-up. */
@@ -249,7 +295,7 @@
         if (e.kind === 'mate' && G.buff.on && G.buff.id === 'all') Object.assign(e, { kind: 'rival', turned: true });
         if (e.kind === 'rival' && !e.rush && G.buff.on && G.buff.left > 0) { e.auto = true; G.buff.left--; }
         if (e.kind === 'gate') { show(e.win, 'gold'); wins[e.win].classList.add('gate'); SFX.gold(); }
-        else if (e.kind === 'feint') wins[e.win].classList.add('feint'); else show(e.win, e.kind);
+        else if (e.kind === 'feint') { clearTimeout(shut[e.win]); wins[e.win].classList.remove('open', 'hit', 'bad'); wins[e.win].classList.add('feint'); } else show(e.win, e.kind);
         if (e.slow) wins[e.win].classList.add('slow');
         G.live.push(e);
       }
@@ -280,7 +326,7 @@
     if (G && G.phase === 'bonus') {
       const k = G.live.findIndex((e) => e.win === i);
       if (k < 0) return;
-      G.live.splice(k, 1); pop(i, '+' + C.apply(G.run, 'bonus')); wins[i].classList.add('hit'); SFX.tag(1 + G.next % 4); hud(); settle(i);
+      G.live.splice(k, 1); pop(i, '+' + C.apply(G.run, 'bonus')); react(i, 'hit'); SFX.tag(G.run.bonus / C.BONUS.points - 1); hud(); settle(i, REACT);
       return;
     }
     if (!G || G.phase !== 'hold') return;
@@ -288,18 +334,19 @@
     const now = performance.now(), at = stamp > 0 && stamp <= now ? stamp : now;
     const k = G.live.findIndex((e) => e.win === i && e.kind !== 'feint');
     if (k < 0) {
-      if (wins[i].classList.contains('hit') || wins[i].classList.contains('bad')) return; // second tap of a double tap
+      if (now - tapped[i] < 200) return; // second tap of a double tap
       C.apply(G.run, 'empty'); SFX.empty(); if (G.run.note) pop(i, T.notes[G.run.note]); hud(); return;
     }
     const e = G.live.splice(k, 1)[0];
-    if (e.kind === 'gate') { G.won = G.round; hide(i); wins[i].classList.add('hit'); pop(i, T.gold); SFX.won(); hud(); settle(i); return; }
+    if (e.kind === 'gate') { G.won = G.round; hide(i); wins[i].classList.add('hit'); tapped[i] = now; pop(i, T.gold); SFX.won(); hud(); settle(i); return; }
     if (e.kind === 'mate') {
       const p = C.apply(G.run, 'mate', e);
-      if (G.run.note) { pop(i, T.notes[G.run.note]); SFX.empty(); } else { wins[i].classList.add('bad'); pop(i, p || '0', true); SFX.bad(); }
+      if (G.run.note) { pop(i, T.notes[G.run.note]); SFX.empty(); } else { react(i, 'bad'); pop(i, p || '0', true); SFX.bad(); }
     } else caught(i, e, Math.max(0, at - e.seen));
-    hud(); settle(i);
+    hud(); settle(i, wins[i].matches('.hit,.bad') ? REACT : 200);
   }
-  const settle = (i) => setTimeout(() => { if (!G || !G.live.some((x) => x.win === i)) wins[i].className = 'win'; }, 200);
+  const REACT = 340; // ms a window stays open after a hit, long enough to read the face. Scoring does not wait for it.
+  function settle(i, ms = 200) { clearTimeout(shut[i]); shut[i] = setTimeout(() => { if (!G || !G.live.some((x) => x.win === i)) wins[i].className = 'win'; }, ms); }
   function caught(i, e, ms) {
       const max = !e.rush && G.buff.on && G.buff.id === 'max', m = C.multiplier(G.run.streak, G.cards), fever = !e.rush && G.t < G.fever;
       const p = C.apply(G.run, 'tag', { ms, up: e.up, rush: e.rush, slow: e.slow, fever, max, auto: e.auto });
@@ -312,7 +359,7 @@
         }
         meter(G.caught === n ? T.full : G.again2 ? T.rewind : rushWord(), G.caught / n);
       }
-      wins[i].classList.add('hit'); pop(i, (G.run.note ? T.notes[G.run.note] + '\n' : times > 1 ? '×' + times + '\n' : '') + '+' + p); SFX.tag(m);
+      react(i, 'hit'); pop(i, (G.run.note ? T.notes[G.run.note] + '\n' : times > 1 ? '×' + times + '\n' : '') + '+' + p); SFX.tag(G.run.streak - 1);
   }
 
   /* The double-points sign is a bar: every remembered rival caught fills an equal share. */
